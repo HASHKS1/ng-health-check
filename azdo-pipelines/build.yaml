@@ -1,0 +1,26 @@
+trigger:
+- main
+
+pr:
+  - main
+
+pool:
+  vmImage: 'ubuntu-20.04'
+
+steps:
+- checkout: self
+
+- task: NodeTool@0
+  displayName: 'Use Node.js 18.x'
+  inputs:
+    versionSpec: '18.x'
+
+- task: Npm@1
+  displayName: 'Restore'
+  inputs:
+    command: 'ci'
+
+- script: 'npm run build'
+  displayName: 'Build'
+  env:
+    NODE_OPTIONS: --max_old_space_size=4096

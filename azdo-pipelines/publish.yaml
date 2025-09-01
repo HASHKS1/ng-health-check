@@ -1,0 +1,38 @@
+trigger:
+- none
+
+pool:
+  vmImage: 'ubuntu-20.04'
+
+steps:
+- task: NodeTool@0
+  displayName: 'Use Node.js 18.x'
+  inputs:
+    versionSpec: '18.x'
+
+- task: Npm@1
+  displayName: 'Restore'
+  inputs:
+    command: 'ci'
+
+- script: 'npm run build'
+  displayName: 'Build'
+  env:
+    NODE_OPTIONS: --max_old_space_size=4096
+
+- script: 'npm run pack-lib'
+  displayName: 'Packaging the library'
+
+- task: npmAuthenticate@0
+  displayName: 'Authenticate to NPM Feed'
+  inputs:
+    workingFile: '.npmrc'
+    
+- task: Npm@1
+  displayName: 'Publishing the library'
+  inputs:
+    command: publish
+    workingDir: ./dist/health-check
+    verbose: false
+    publishRegistry: useFeed
+    publishFeed: 'Core.Npm'
